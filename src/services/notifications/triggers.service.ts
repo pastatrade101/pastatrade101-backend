@@ -1,5 +1,5 @@
 import { supabase } from '../../config/supabase';
-import { env } from '../../config/env';
+import { allowedOrigins, env } from '../../config/env';
 import { dispatch, type DispatchSummary, type RuleKey } from './notifier.service';
 import { recordContactEvent, sendTemplate } from './connect.client';
 
@@ -16,7 +16,8 @@ import { recordContactEvent, sendTemplate } from './connect.client';
 // the record of what we told someone and the logic deciding what to tell them next
 // can never drift apart.
 
-const site = (): string => env.FRONTEND_URL.replace(/\/$/, '');
+// FRONTEND_URL may list several origins (CORS); links use the first, as checkout does.
+const site = (): string => (allowedOrigins[0] ?? env.FRONTEND_URL).replace(/\/$/, '');
 const titleCase = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The subject of the most recent send for a rule — i.e. what we last said. */

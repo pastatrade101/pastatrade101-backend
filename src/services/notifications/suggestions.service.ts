@@ -1,5 +1,5 @@
 import { supabase } from '../../config/supabase';
-import { env } from '../../config/env';
+import { allowedOrigins, env } from '../../config/env';
 import { computeExitStrategy } from '../exit-strategy/exitStrategy.service';
 import { computeAltcoinSeason, computeAltcoinSeasonHistory } from '../altcoin-btc/altcoin-season.service';
 import { computeConfidence, computeQuality, type SignalMetrics } from '../altcoin-btc/signal-quality';
@@ -15,7 +15,8 @@ import type { RuleKey } from './notifier.service';
 // Read-only and best-effort: if a source is unavailable the blank comes back
 // empty with a note, and the admin can still type. Nothing here sends anything.
 
-const site = (): string => env.FRONTEND_URL.replace(/\/$/, '');
+// FRONTEND_URL may list several origins (CORS); links use the first, as checkout does.
+const site = (): string => (allowedOrigins[0] ?? env.FRONTEND_URL).replace(/\/$/, '');
 
 export interface Suggestion {
   /** Values in {{1}}, {{2}}, … order, ready to drop into the form. */
